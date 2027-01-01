@@ -19,14 +19,14 @@ p{margin:0;max-width:32ch}
 <noscript><p>Halaman ini butuh JavaScript.</p></noscript>
 <script>
 (async()=>{
-  const kata=document.getElementById('kata'),garis=document.getElementById('garis'),UKURAN=44016;
+  const kata=document.getElementById('kata'),garis=document.getElementById('garis'),UKURAN=44304;
   const gagal=t=>{kata.textContent=t;garis.hidden=true};
   const k=location.hash.slice(1);
   if(!/^[\w-]{22}$/.test(k))return gagal('Link-nya kepotong. Minta link utuhnya ke yang ngirim, ya.');
   if(!window.DecompressionStream||!window.crypto?.subtle)return gagal('Browser ini terlalu lama. Coba buka di Chrome atau Safari versi baru.');
   let data;
   try{
-    const r=await fetch('isi.bin?v=3ff6fc5ed2d0');if(!r.ok)throw 0;
+    const r=await fetch('isi.bin?v=35c97a91f01b');if(!r.ok)throw 0;
     const baca=r.body.getReader(),bagian=[];let n=0;
     for(;;){const{done,value}=await baca.read();if(done)break;bagian.push(value);n+=value.length;garis.style.clipPath=`inset(0 ${Math.max(0,100-n/UKURAN*100)}% 0 0)`}
     data=new Uint8Array(await new Blob(bagian).arrayBuffer());
