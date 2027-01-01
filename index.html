@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Sebentar ya</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e4e3da">
+<style>
+html,body{margin:0;height:100%;background:#e4e3da;color:#17201c;font:600 18px/1.4 "Segoe UI",system-ui,sans-serif}
+body{display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}
+p{margin:0;max-width:32ch}
+#garis{width:min(320px,76vw);height:8px;margin:22px auto 0;background:repeating-linear-gradient(90deg,#17201c 0 28px,#0000 28px 44px);clip-path:inset(0 100% 0 0);transition:clip-path .2s}
+</style>
+</head>
+<body>
+<main><p id="kata" role="status">Buka mapnya dulu</p><div id="garis"></div></main>
+<noscript><p>Halaman ini butuh JavaScript.</p></noscript>
+<script>
+(async()=>{
+  const kata=document.getElementById('kata'),garis=document.getElementById('garis'),UKURAN=39248;
+  const gagal=t=>{kata.textContent=t;garis.hidden=true};
+  const k=location.hash.slice(1);
+  if(!/^[\w-]{22}$/.test(k))return gagal('Link-nya kepotong. Minta link utuhnya ke yang ngirim, ya.');
+  if(!window.DecompressionStream||!window.crypto?.subtle)return gagal('Browser ini terlalu lama. Coba buka di Chrome atau Safari versi baru.');
+  let data;
+  try{
+    const r=await fetch('isi.bin?v=f71491437131');if(!r.ok)throw 0;
+    const baca=r.body.getReader(),bagian=[];let n=0;
+    for(;;){const{done,value}=await baca.read();if(done)break;bagian.push(value);n+=value.length;garis.style.clipPath=`inset(0 ${Math.max(0,100-n/UKURAN*100)}% 0 0)`}
+    data=new Uint8Array(await new Blob(bagian).arrayBuffer());
+  }catch{return gagal('Koneksinya putus. Muat ulang halaman ini.')}
+  try{
+    const m=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),s=crypto.subtle;
+    const turun=async h=>new Uint8Array(await s.digest('SHA-256',new Uint8Array([...m,...new TextEncoder().encode(h)])));
+    const isi=data.subarray(0,-32),segel=data.subarray(-32);
+    const hk=await s.importKey('raw',await turun('segel'),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+    if(!await s.verify('HMAC',hk,segel,isi))throw 0;
+    const ak=await s.importKey('raw',await turun('isi'),'AES-CBC',false,['decrypt']);
+    const buka=await s.decrypt({name:'AES-CBC',iv:isi.subarray(0,16)},ak,isi.subarray(16));
+    const html=await new Response(new Blob([buka]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    document.open();document.write(html);document.close();
+  }catch{gagal('Link-nya salah atau sudah diganti. Minta yang baru ke yang ngirim, ya.')}
+})();
+</script>
+</body>
+</html>
